@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juniper Road - Ultra HD 1:1 Demonology Recreation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="vignette"></div>
+  <div class="film-grain"></div>
+
+  <!-- Top Left HUD -->
+  <div class="fixed top-4 left-4 z-10 bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-xl p-3.5 text-slate-200 text-xs leading-relaxed shadow-2xl pointer-events-none">
+    <div class="font-bold text-amber-400 tracking-wider uppercase mb-1 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      SPIRIT SEEKERS — JUNIPER ROAD INVESTIGATION
+    </div>
+    <div><span class="text-white font-semibold">Click Screen</span> to Lock Mouse • <span class="text-white font-semibold">WASD</span> Move • <span class="text-white font-semibold">Shift</span> Sprint</div>
+    <div><span class="text-white font-semibold">1-4</span> Equip Gear • <span class="text-white font-semibold">E</span> Interact • <span class="text-white font-semibold">J</span> Journal • <span class="text-white font-semibold">F</span> Light • <span class="text-white font-semibold">T</span> Taunt</div>
+    <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-3 text-[11px]">
+      <span class="text-slate-400">SANITY: <strong id="hud-sanity" class="text-emerald-400">100%</strong></span>
+      <span class="text-slate-400">GEAR: <strong id="hud-gear" class="text-amber-300">EMF READER</strong></span>
+      <span class="text-slate-400">STATE: <strong id="hud-aggression" class="text-sky-300">DORMANT</strong></span>
+      <span class="text-slate-400">MODE: <strong id="hud-difficulty" class="text-amber-400">NORMAL</strong></span>
+    </div>
+  </div>
+
+  <!-- Top Center Difficulty Selector & Taunt Testing Button -->
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+    <div class="bg-slate-950/90 border border-white/15 rounded-xl p-1 flex items-center gap-1 shadow-2xl backdrop-blur-md">
+      <button id="btn-diff-easy" class="diff-btn px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition cursor-pointer">Easy</button>
+      <button id="btn-diff-normal" class="diff-btn px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 transition cursor-pointer">Normal</button>
+      <button id="btn-diff-hard" class="diff-btn px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition cursor-pointer">Hard</button>
+    </div>
+    <button id="btn-taunt-ghost" class="bg-rose-950/90 hover:bg-rose-800 border border-rose-500/60 text-rose-100 text-xs font-extrabold tracking-widest uppercase px-4 py-2 rounded-xl shadow-2xl backdrop-blur-md transition flex items-center gap-2 cursor-pointer">
+      <span>🩸</span>
+      <span>TAUNT GHOST [T]</span>
+    </button>
+    <button id="btn-hud-fuzzy" class="bg-slate-950/90 hover:bg-slate-800 border border-amber-500/60 text-amber-300 text-xs font-extrabold tracking-widest uppercase px-4 py-2 rounded-xl shadow-2xl transition cursor-pointer">
+      📊 Fuzzy Logic [J]
+    </button>
+  </div>
+
+  <!-- Top Right Room Badge & Live Blueprint Minimap -->
+  <div class="fixed top-4 right-4 z-10 flex flex-col items-end gap-2 pointer-events-none">
+    <div id="room-badge" class="bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-lg px-3.5 py-1.5 text-xs font-bold tracking-widest text-slate-100 uppercase shadow-lg">
+      OUTSIDE / VERANDA
+    </div>
+    <div id="closet-safe-badge" class="hidden bg-emerald-950/90 border border-emerald-400/50 rounded-lg px-3 py-1 text-[11px] font-bold tracking-wider text-emerald-300 uppercase shadow-lg">
+      🛡️ CLOSET HIDING SPOT — SAFE
+    </div>
+    <div id="minimap-wrap" class="bg-slate-950/90 backdrop-blur-md border border-white/15 rounded-xl p-2 shadow-2xl">
+      <canvas id="minimap" width="210" height="190" class="rounded-lg"></canvas>
+      <div class="text-[10px] text-slate-400 text-center mt-1 font-medium">LIVE BLUEPRINT RADAR (M)</div>
+    </div>
+  </div>
+
+  <!-- Center Crosshair & Interaction Prompt -->
+  <div id="crosshair" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white/80 rounded-full pointer-events-none z-10 shadow"></div>
+  <div id="interact-prompt" class="fixed top-[54%] left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/85 border border-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl hidden pointer-events-none z-10">
+    [E] Interact
+  </div>
+
+  <!-- Freezing Breath Mist & Hunt Heartbeat Overlays -->
+  <div id="freezing-overlay" class="fixed inset-0 pointer-events-none z-3 opacity-0 transition-opacity duration-700 overflow-hidden" style="background: radial-gradient(circle at center, transparent 38%, rgba(186, 230, 253, 0.34) 78%, rgba(224, 242, 254, 0.58) 100%); box-shadow: inset 0 0 95px rgba(186, 230, 253, 0.45);">
+    <div id="breath-fog-puff" class="absolute bottom-[-20px] left-1/2 w-[420px] h-[240px] rounded-full pointer-events-none opacity-0" style="background: radial-gradient(circle at 50% 60%, rgba(240, 249, 255, 0.72) 0%, rgba(186, 230, 253, 0.36) 48%, rgba(186, 230, 253, 0) 76%);"></div>
+  </div>
+  <div id="hunt-overlay" class="fixed inset-0 pointer-events-none z-6 opacity-0 transition-opacity duration-200" style="background: radial-gradient(circle at center, transparent 22%, rgba(153, 27, 27, 0.82) 100%);"></div>
+  <div id="hallucination-overlay" class="fixed inset-0 pointer-events-none z-5 opacity-0 transition-opacity duration-150" style="background: radial-gradient(circle at center, rgba(127, 29, 29, 0.12) 0%, rgba(0, 0, 0, 0.92) 85%);"></div>
+  <!-- Jumpscare Blood, White Strobe & Screen Shake Overlay -->
+  <div id="jumpscare-overlay" class="fixed inset-0 pointer-events-none z-40 hidden">
+    <div class="absolute inset-0 jumpscare-strobe bg-white mix-blend-overlay"></div>
+    <div class="absolute inset-0 jumpscare-blood-flash" style="background: radial-gradient(circle at center, rgba(220, 38, 38, 0.25) 10%, rgba(127, 29, 29, 0.92) 78%, rgba(0, 0, 0, 0.99) 100%);"></div>
+    <div class="absolute inset-0 opacity-45" style="background: repeating-linear-gradient(0deg, rgba(0,0,0,0.9) 0px, rgba(0,0,0,0.9) 2px, transparent 2px, transparent 5px);"></div>
+  </div>
+
+  <!-- Death / Caught Modal -->
+  <div id="death-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-slate-950 border border-rose-500/40 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl space-y-4">
+      <div class="text-4xl">💀</div>
+      <h2 class="text-xl font-black tracking-widest text-rose-500 uppercase">YOU WERE CAUGHT</h2>
+      <p id="death-summary" class="text-xs text-slate-300 leading-relaxed">The entity hunted you down inside Juniper Road.</p>
+      <button id="btn-respawn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs tracking-wider uppercase transition cursor-pointer">
+        Start New Investigation
+      </button>
+    </div>
+  </div>
+
+  <!-- Welcome / Title Pop-Up Modal (Spirit Seekers) -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-950 border border-amber-500/40 rounded-2xl p-8 max-w-lg w-full text-center shadow-[0_0_60px_rgba(0,0,0,0.95)] space-y-5 relative max-h-[95vh] overflow-y-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-widest uppercase">
+        <span>🕯️</span> Paranormal Investigation Contract
+      </div>
+      <div class="space-y-1.5">
+        <h1 class="text-3xl sm:text-4xl font-black tracking-widest text-white uppercase drop-shadow">
+          SPIRIT <span class="text-amber-400">SEEKERS</span>
+        </h1>
+        <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Location: 42 Juniper Road</p>
+      </div>
+      <!-- Difficulty Selector on Welcome Modal -->
+      <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 space-y-2">
+        <div class="text-[11px] font-bold tracking-widest text-amber-300 uppercase">Select Investigation Difficulty</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btn-modal-diff-easy" class="modal-diff-btn py-2 px-3 rounded-lg text-xs font-extrabold uppercase tracking-wider border border-white/10 bg-slate-800/80 text-slate-300 hover:text-white transition cursor-pointer">
+            Easy
+          </button>
+          <button type="button" id="btn-modal-diff-normal" class="modal-diff-btn py-2 px-3 rounded-lg text-xs font-extrabold uppercase tracking-wider border border-amber-400 bg-amber-500 text-slate-950 shadow-md transition cursor-pointer">
+            Normal
+          </button>
+          <button type="button" id="btn-modal-diff-hard" class="modal-diff-btn py-2 px-3 rounded-lg text-xs font-extrabold uppercase tracking-wider border border-white/10 bg-slate-800/80 text-slate-300 hover:text-white transition cursor-pointer">
+            Hard
+          </button>
+        </div>
+        <div id="modal-diff-desc" class="text-[11px] text-slate-400">Balanced paranormal pacing & standard entity chase speed (1.55 m/s).</div>
+      </div>
+      <button id="btn-start-game" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-black text-xs sm:text-sm tracking-widest uppercase shadow-lg shadow-amber-500/25 transition cursor-pointer">
+        ▶ Play
+      </button>
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">View the Fuzzy Logic System</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-view="input" class="menu-view-btn py-3 px-2 rounded-xl border border-amber-500/50 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">1. Fuzzy Input</button>
+          <button type="button" data-view="mf" class="menu-view-btn py-3 px-2 rounded-xl border border-amber-500/50 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">2. Membership Functions</button>
+          <button type="button" data-view="rules" class="menu-view-btn py-3 px-2 rounded-xl border border-amber-500/50 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">3. Rules</button>
+          <button type="button" data-view="defuzz" class="menu-view-btn py-3 px-2 rounded-xl border border-amber-500/50 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">4. Defuzzification</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case Completed Pop-up Modal (Shown on Verify) -->
+  <div id="verify-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="verify-modal-card" class="bg-slate-950 border border-amber-400/40 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl space-y-4">
+      <div id="verify-modal-icon" class="text-4xl">🏆</div>
+      <h2 id="verify-modal-title" class="text-xl font-black tracking-widest text-emerald-400 uppercase">INVESTIGATION COMPLETED</h2>
+      <p id="verify-modal-msg" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+        <div>Your Deduction: <strong id="verify-modal-guess" class="text-white">Unknown</strong></div>
+        <div>True Entity: <strong id="verify-modal-truth" class="text-amber-400">Unknown</strong> • Haunting: <strong id="verify-modal-room" class="text-sky-300">Unknown</strong></div>
+      </div>
+      <div class="flex items-center gap-3 pt-2">
+        <button id="btn-verify-play-again" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs tracking-wider uppercase transition cursor-pointer">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Night Vision Camcorder Full-Screen Viewfinder (Slot 3) -->
+  <div id="nightcam-overlay" class="fixed inset-0 pointer-events-none z-7 hidden">
+    <div class="absolute inset-0" style="background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14) 0%, rgba(4, 47, 46, 0.42) 72%, rgba(2, 12, 10, 0.88) 100%); mix-blend-mode: screen;"></div>
+    <div class="absolute inset-0 opacity-20" style="background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.65) 0px, rgba(0, 0, 0, 0.65) 2px, transparent 2px, transparent 4px);"></div>
+    <div class="absolute top-8 left-8 w-12 h-12 border-t-2 border-l-2 border-emerald-400/80"></div>
+    <div class="absolute top-8 right-8 w-12 h-12 border-t-2 border-r-2 border-emerald-400/80"></div>
+    <div class="absolute bottom-8 left-8 w-12 h-12 border-b-2 border-l-2 border-emerald-400/80"></div>
+    <div class="absolute bottom-8 right-8 w-12 h-12 border-b-2 border-r-2 border-emerald-400/80"></div>
+    <div class="absolute top-11 left-14 flex items-center gap-3 font-mono text-xs text-emerald-300 tracking-widest drop-shadow">
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+      <span class="font-bold text-rose-400">REC</span>
+      <span>IR NIGHTSHOT 0 LUX</span>
+    </div>
+    <div id="nightcam-tc" class="absolute bottom-11 left-14 font-mono text-xs text-emerald-300/90 tracking-widest">
+      TC 00:00:00:00 • ISO 12800 • F1.4
+    </div>
+    <div id="nightcam-orb-status" class="absolute top-11 right-14 font-mono text-xs text-emerald-300 tracking-wider bg-black/50 px-2.5 py-1 rounded border border-emerald-400/30">
+      ORB SCAN: CLEAR
+    </div>
+  </div>
+
+  <!-- Compact Live Fuzzy Membership Function Graph (Top Left below HUD) -->
+  <div id="hud-fuzzy-mini" class="fixed top-36 left-4 z-10 bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-xl p-2.5 text-slate-200 shadow-2xl w-64 pointer-events-none">
+    <div class="flex items-center justify-between text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-1">
+      <span id="mini-mf-title">FUZZY μ(x): EMF SIGNAL</span>
+      <span id="mini-mf-val" class="font-mono text-emerald-300">1.2 mG</span>
+    </div>
+    <canvas id="mini-mf-canvas" width="236" height="68" class="w-full rounded bg-black/60 border border-white/5"></canvas>
+    <div id="mini-mf-terms" class="flex justify-between text-[9px] font-mono text-slate-400 mt-1">
+      <span>Low: 100%</span>
+      <span>Med: 0%</span>
+      <span>High: 0%</span>
+    </div>
+  </div>
+
+  <!-- Bottom Right Handheld Sensor Readout -->
+  <div id="sensor-hud" class="fixed bottom-4 right-4 z-10 bg-slate-950/90 backdrop-blur-md border border-white/15 rounded-xl p-3 text-xs text-slate-200 shadow-2xl w-64 pointer-events-none">
+    <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2">
+      <span id="sensor-title" class="font-bold tracking-wider text-amber-400 uppercase">EMF READER K-II</span>
+      <span id="sensor-badge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">1.2 mG</span>
+    </div>
+    <div id="sensor-visual" class="h-7 flex items-center justify-center bg-black/50 rounded-lg border border-white/5 px-2"></div>
+    <div class="flex justify-between text-[10px] text-slate-400 mt-2">
+      <span>[1] EMF</span>
+      <span>[2] Thermo</span>
+      <span>[3] NightCam</span>
+      <span>[4] Flower</span>
+    </div>
+  </div>
+
+  <!-- Fuzzy Logic Investigation Journal Modal (Press J) -->
+  <div id="journal-modal" class="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-950/95 border border-amber-500/30 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden text-slate-200">
+      <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-extrabold tracking-widest text-amber-400 uppercase flex items-center gap-2">
+            <span>📖</span> DEMONOLOGY FUZZY LOGIC JOURNAL
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Real-Time Crisp → Linguistic Mapping, Membership Curves & Entity Deduction</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="tab-btn-evidence" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">Evidence & Suspects</button>
+          <button id="tab-btn-fuzzy" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Membership Graphs & Rules</button>
+          <button id="btn-new-case" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/80 hover:bg-emerald-500 text-white transition ml-2">New Case</button>
+          <button id="btn-close-journal" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/80 hover:bg-rose-500 text-white transition">Close [J]</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Crisp -> Linguistic Mapping & Suspect Deduction -->
+      <div id="journal-tab-evidence" class="p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-4">
+            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-3">Crisp → Linguistic Input Mapping</div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-lg">
+                <span class="text-slate-400">Average Sanity</span>
+                <span id="j-crisp-sanity" class="font-mono font-bold text-emerald-400">100% → High</span>
+              </div>
+              <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-lg">
+                <span class="text-slate-400">Room Temperature</span>
+                <span id="j-crisp-temp" class="font-mono font-bold text-sky-300">21.0°C → Warm</span>
+              </div>
+              <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-lg">
+                <span class="text-slate-400">EMF Signal</span>
+                <span id="j-crisp-emf" class="font-mono font-bold text-amber-300">1.2 mG → Low</span>
+              </div>
+              <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-lg">
+                <span class="text-slate-400">Ghost Orbs</span>
+                <span id="j-crisp-orbs" class="font-mono font-bold text-purple-300">0.00 → Absent</span>
+              </div>
+              <div class="flex justify-between items-center bg-black/40 px-3 py-2 rounded-lg">
+                <span class="text-slate-400">Spirit Flower</span>
+                <span id="j-crisp-flower" class="font-mono font-bold text-emerald-300">100% → Live</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-4">
+            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-3">Field Evidence Checklist</div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs" id="evidence-checklist-grid">
+              <label class="flex items-center gap-2 bg-black/40 p-2.5 rounded-lg border border-white/5 cursor-pointer hover:border-amber-400/40">
+                <input type="checkbox" id="chk-emf" class="accent-amber-400 w-4 h-4">
+                <span>EMF Signal (High)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-black/40 p-2.5 rounded-lg border border-white/5 cursor-pointer hover:border-amber-400/40">
+                <input type="checkbox" id="chk-freezing" class="accent-amber-400 w-4 h-4">
+                <span>Temperature (Cold)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-black/40 p-2.5 rounded-lg border border-white/5 cursor-pointer hover:border-amber-400/40">
+                <input type="checkbox" id="chk-orbs" class="accent-amber-400 w-4 h-4">
+                <span>Ghost Orbs (Clear)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-black/40 p-2.5 rounded-lg border border-white/5 cursor-pointer hover:border-amber-400/40">
+                <input type="checkbox" id="chk-wither" class="accent-amber-400 w-4 h-4">
+                <span>Flower (Withered)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Fuzzy Entity Suspect Inference</span>
+              <span id="j-aggression-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">AGGRESSION: DORMANT</span>
+            </div>
+            <div id="suspect-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold text-slate-200">Identify & Banish Entity</div>
+              <div class="text-[11px] text-slate-400">Confirm the ghost type based on your fuzzy sensor readings.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="select-guess" class="bg-slate-800 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-semibold">
+                <option value="Vex">Vex (Cold + Clear Orbs + Withered)</option>
+                <option value="Demon">Demon (High EMF + Cold + Live)</option>
+                <option value="Nightmare">Nightmare (High EMF + Clear Orbs + Warm)</option>
+                <option value="Banshee">Banshee (Cold + Clear Orbs + Live)</option>
+                <option value="Aswang / Siren">Aswang / Siren (High EMF + Withered)</option>
+                <option value="Dullahan / Dybbuk">Dullahan / Dybbuk (Cold + Withered)</option>
+                <option value="Doppelganger">Doppelganger (High EMF + Cold + Clear Orbs)</option>
+              </select>
+              <button id="btn-submit-guess" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">Verify</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Live Membership Function Graphs & Mamdani Rules -->
+      <div id="journal-tab-fuzzy" class="hidden p-6 overflow-y-auto space-y-5">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-view="input" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">1. Fuzzy Input</button>
+          <button type="button" data-view="mf" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">2. Membership Functions</button>
+          <button type="button" data-view="rules" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">3. Rules</button>
+          <button type="button" data-view="defuzz" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">4. Defuzzification</button>
+          <button type="button" data-view="all" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Show All</button>
+        </div>
+        <div data-section="input" class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-4 text-xs space-y-2">
+          <label class="flex items-center gap-2 font-bold text-amber-300 uppercase tracking-wider cursor-pointer">
+            <input type="checkbox" id="test-mode" class="accent-amber-400 w-4 h-4"> Test Mode (set inputs manually)
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <label class="flex items-center gap-2">
+              <span class="w-24">Sanity (%)</span>
+              <input type="range" id="test-sanity" min="0" max="100" step="1" value="100" class="flex-1 accent-amber-400">
+              <span id="test-sanity-val" class="w-10 text-right font-mono">100</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="w-24">Temp (°C)</span>
+              <input type="range" id="test-temp" min="-10" max="32" step="0.5" value="21" class="flex-1 accent-amber-400">
+              <span id="test-temp-val" class="w-10 text-right font-mono">21</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="w-24">EMF (mG)</span>
+              <input type="range" id="test-emf" min="0" max="5.5" step="0.1" value="1.2" class="flex-1 accent-amber-400">
+              <span id="test-emf-val" class="w-10 text-right font-mono">1.2</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="w-24">Orbs</span>
+              <input type="range" id="test-orbs" min="0" max="1" step="0.01" value="0" class="flex-1 accent-amber-400">
+              <span id="test-orbs-val" class="w-10 text-right font-mono">0</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="w-24">Flower (%)</span>
+              <input type="range" id="test-flower" min="0" max="100" step="1" value="100" class="flex-1 accent-amber-400">
+              <span id="test-flower-val" class="w-10 text-right font-mono">100</span>
+            </label>
+          </div>
+          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider pt-2">Fuzzified Values μ(x)</div>
+          <div id="fz-values" class="space-y-1 font-mono text-emerald-300"></div>
+        </div>
+        <div data-section="mf" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">1. Average Sanity μ(x) — Low / Moderate / High</div>
+            <canvas id="mf-sanity" width="280" height="125" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+            <div id="mu-sanity" class="text-[11px] font-mono text-emerald-300 mt-1"></div>
+          </div>
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">2. Room Temperature μ(x) — Cold / Warm / Hot</div>
+            <canvas id="mf-temp" width="280" height="125" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+            <div id="mu-temp" class="text-[11px] font-mono text-emerald-300 mt-1"></div>
+          </div>
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">3. EMF Signal μ(x) — Low / Medium / High</div>
+            <canvas id="mf-emf" width="280" height="125" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+            <div id="mu-emf" class="text-[11px] font-mono text-emerald-300 mt-1"></div>
+          </div>
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">4. Ghost Orbs μ(x) — Absent / Faint / Clear</div>
+            <canvas id="mf-orbs" width="280" height="125" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+            <div id="mu-orbs" class="text-[11px] font-mono text-emerald-300 mt-1"></div>
+          </div>
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">5. Spirit Flower μ(x) — Withered / Wilting / Live</div>
+            <canvas id="mf-flower" width="280" height="125" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+            <div id="mu-flower" class="text-[11px] font-mono text-emerald-300 mt-1"></div>
+          </div>
+        </div>
+
+        <div data-section="defuzz" class="bg-slate-900/90 border border-white/10 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">Defuzzification (Centroid) — Aggression Output</div>
+          <canvas id="mf-output" width="720" height="180" class="block w-full h-auto shrink-0 rounded bg-black/50"></canvas>
+          <div class="text-[11px] text-slate-400">Blue = Dormant, Yellow = Agitated, Red = Hunting. Shaded = clipped and combined result. Dashed line = centroid.</div>
+          <div id="defuzz-summary" class="text-xs text-slate-300 space-y-1 font-mono"></div>
+        </div>
+
+        <div data-section="rules" class="bg-slate-900/90 border border-white/10 rounded-xl p-4">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2.5">Mamdani Fuzzy Rule Firing Strength (Rules 1 – 17)</div>
+          <div id="fuzzy-rules-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Toast Message -->
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-amber-500/40 text-amber-200 text-xs font-semibold px-4 py-2 rounded-lg shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none z-20">
+    Breaker tripped! Check the Pantry Fuse Box.
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script src="fuzzy.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+    // hand the libraries to game.js (classic scripts also work when opened by double-click)
+    Object.assign(window, { THREE, PointerLockControls });
+    const game = document.createElement('script');
+    game.src = 'game.js';
+    document.body.appendChild(game);
+  </script>
+</body>
+</html>
