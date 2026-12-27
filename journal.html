@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spirit Seekers — Demonology Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <main class="wrap space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-xl font-black tracking-widest text-amber-400 uppercase">📖 Demonology Fuzzy Logic Journal</h1>
+      <p class="text-xs text-slate-400">Study the entities and try readings without entering the house</p>
+    </div>
+    <nav class="flex gap-2"><a class="tab" href="index.html">← Main Menu</a><a class="tab active" href="game.html">▶ Play</a></nav>
+  </header>
+  <div class="flex flex-wrap gap-2">
+    <span class="tab active">Evidence &amp; Suspects</span>
+    <a class="tab" id="to-graphs" href="fuzzy-logic.html">Membership Graphs &amp; Rules →</a>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-5 space-y-4">
+      <div class="card"><div class="heading">Sensor Readings (set manually)</div><div id="sliders" class="space-y-2"></div></div>
+      <div class="card"><div class="heading">Crisp → Linguistic Input Mapping</div><div id="mapping" class="space-y-2 text-xs"></div></div>
+      <div class="card"><div class="heading">Field Evidence Checklist</div><div id="checklist" class="grid grid-cols-2 gap-2 text-xs"></div></div>
+    </div>
+    <div class="lg:col-span-7">
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="heading !mb-0">Fuzzy Entity Suspect Inference</span>
+          <span id="aggression" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30"></span>
+        </div>
+        <div id="suspects" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+    </div>
+  </div>
+  </main>
+<script src="fuzzy.js"></script>
+<script src="fuzzy-view.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// Same entity list as GHOST_TYPES in game.js: update both together.
+const GHOSTS = [
+  ['Vex', ['Cold', 'Clear Orbs', 'Withered'], 'Drains warmth and lifeforce, causing nearby Spirit Flowers to rapidly wither.'],
+  ['Demon', ['High EMF', 'Cold', 'Live'], 'Hyper-aggressive entity emitting intense electromagnetic spikes and sub-zero frost.'],
+  ['Nightmare', ['High EMF', 'Clear Orbs', 'Warm'], 'Thrives in darkness with strong EMF surges and dense spectral orbs without freezing.'],
+  ['Banshee', ['Cold', 'Clear Orbs', 'Live'], 'Stalks a single target with piercing shrieks, freezing air, and bright orbs.'],
+  ['Aswang / Siren', ['High EMF', 'Withered', 'Absent Orbs'], 'Corrupts living flora and spikes EMF detectors while leaving zero spectral orbs.'],
+  ['Dullahan / Dybbuk', ['Cold', 'Withered', 'Absent Orbs'], 'Harbinger of decay that freezes rooms and withers Spirit Flowers without orbs.'],
+  ['Doppelganger', ['High EMF', 'Cold', 'Clear Orbs'], 'Mimics human presence while saturating the room with EMF, frost, and orbs.']
+];
+const EVIDENCE = [['High EMF', 'EMF Signal (High)'], ['Cold', 'Temperature (Cold)'], ['Clear Orbs', 'Ghost Orbs (Clear)'], ['Withered', 'Flower (Withered)']];
+
+$('checklist').innerHTML = EVIDENCE.map(([value, label]) => `<label class="flex items-center gap-2 bg-black/40 p-2.5 rounded-lg border border-white/5 cursor-pointer"><input type="checkbox" value="${value}" class="accent-amber-400 w-4 h-4"><span>${label}</span></label>`).join('');
+
+function render() {
+  const fz = currentState();
+  $('mapping').innerHTML = INPUTS.map(i => `<div class="flex justify-between bg-black/40 px-3 py-2 rounded-lg"><span class="text-slate-400">${i.label}</span><span class="font-mono font-bold text-amber-300">${readings[i.key]} ${i.unit} → ${topTerm(i, fz)}</span></div>`).join('');
+  $('aggression').textContent = 'AGGRESSION: ' + fz.aggression.label.toUpperCase();
+  $('to-graphs').href = 'fuzzy-logic.html' + readingsQuery();
+
+  const checked = [...document.querySelectorAll('#checklist input:checked')].map(el => el.value);
+  const list = GHOSTS.map(([name, evidence, desc]) => {
+    const compatible = checked.every(e => evidence.includes(e));
+    return { name, evidence, desc, compatible, raw: compatible ? fz.rawScores[name] : 0 };
+  });
+  const total = list.reduce((sum, g) => sum + g.raw, 0);
+  list.forEach(g => g.pct = total > 0 ? Math.round((g.raw / total) * 100) : 0);
+  list.sort((a, b) => (b.compatible - a.compatible) || (b.pct - a.pct));
+
+  $('suspects').innerHTML = list.map(g => `
+    <div class="rounded-xl border p-3 ${g.compatible ? 'border-white/10 bg-black/45' : 'border-white/5 bg-black/30 opacity-45'}">
+      <div class="flex justify-between gap-2 mb-1">
+        <span class="font-bold text-sm ${g.compatible ? '' : 'line-through'}">${g.name}</span>
+        <span class="font-mono font-bold ${g.compatible ? 'text-emerald-400' : 'text-rose-400 text-[10px]'}">${g.compatible ? g.pct + '%' : 'RULED OUT'}</span>
+      </div>
+      <div class="text-[11px] font-semibold text-amber-200/80 mb-1">${g.evidence.join(' • ')}</div>
+      <div class="text-[10px] text-slate-400 leading-snug">${g.desc}</div>
+    </div>`).join('');
+}
+
+buildSliders($('sliders'), render);
+$('checklist').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

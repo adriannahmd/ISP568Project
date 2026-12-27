@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spirit Seekers — Project Overview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <main class="wrap space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-xl font-black tracking-widest text-amber-400 uppercase">Project Overview</h1>
+      <p class="text-xs text-slate-400">Market potential, revenue and SWOT analysis</p>
+    </div>
+    <nav class="flex gap-2"><a class="tab" href="index.html">← Main Menu</a><a class="tab active" href="game.html">▶ Play</a></nav>
+  </header>
+  <div class="flex flex-wrap gap-2" id="tabs">
+    <a class="tab" href="#market">Market Potential</a><a class="tab" href="#revenue">Revenue</a><a class="tab" href="#swot">SWOT Analysis</a>
+  </div>
+
+  <section data-section="market" class="space-y-3">
+    <h2 class="heading">Market Potential</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-amber-300">Demographic</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Young adults (18–35)</li>
+          <li>Streamers</li>
+          <li>Entertainment and gaming industry</li>
+        </ul></div>
+      <!-- DRAFT: the pain points were blank in the notes. Replace with the group's own. -->
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-amber-300">Pain Points <span class="text-[10px] font-normal text-rose-300">(draft)</span></h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Fuzzy logic is hard to picture from formulas and static graphs</li>
+          <li>Learning tools often feel dry and not interactive</li>
+          <li>Horror games rarely show why the ghost gets more aggressive</li>
+        </ul></div>
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-amber-300">Goal</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>An interactive way to enjoy a detective-style horror game</li>
+          <li>See how each input contributes to the ghost&#39;s aggressiveness</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section data-section="revenue" class="space-y-3">
+    <h2 class="heading">Revenue</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-sky-300">License</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Players buy and own the game, which most gamers prefer</li>
+        </ul></div>
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-sky-300">Freemium (Free + Pro)</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Add-on DLC expands the game: extra content, extra ghosts and more</li>
+          <li>Players who enjoy it can choose which add-ons to get</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section data-section="swot" class="space-y-3">
+    <h2 class="heading">SWOT Analysis</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-emerald-400">Strengths</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>An engaging way to understand fuzzy logic</li>
+        </ul></div>
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-rose-400">Weaknesses</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Players can get bored easily</li>
+          <li>Rendering many graphs alongside gameplay can cause performance issues</li>
+        </ul></div>
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-sky-300">Opportunities</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Edutainment: bridging entertainment and education in an interactive way</li>
+        </ul></div>
+      <div class="card"><h3 class="font-bold text-sm mb-2 text-amber-400">Threats</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-300">
+          <li>Similar games such as Demonology, Specter (Roblox) and Phasmophobia are more complete and detailed</li>
+        </ul></div>
+    </div>
+  </section>
+  </main>
+<script>
+// One tab at a time; the first tab opens by default
+function showTab() {
+  const tabs = [...document.querySelectorAll('#tabs a')];
+  const current = tabs.find(a => a.hash === location.hash) || tabs[0];
+  tabs.forEach(a => a.classList.toggle('active', a === current));
+  document.querySelectorAll('[data-section]').forEach(el => el.classList.toggle('hidden', '#' + el.dataset.section !== current.hash));
+}
+window.addEventListener('hashchange', showTab);
+showTab();
+</script>
+</body>
+</html>

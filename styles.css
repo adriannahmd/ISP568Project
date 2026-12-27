@@ -1,0 +1,76 @@
+    * { box-sizing: border-box; user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #040507;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 4;
+      background: radial-gradient(circle at center, transparent 36%, rgba(0, 0, 0, 0.94) 100%);
+    }
+    .film-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0.065;
+      background-image: radial-gradient(rgba(255,255,255,0.45) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+    @keyframes jumpscareShake {
+      0%   { transform: translate(0px, 0px) rotate(0deg) scale(1.08); filter: contrast(1.6) saturate(1.8); }
+      8%   { transform: translate(-36px, -28px) rotate(-5.5deg) scale(1.18); filter: contrast(2.1) saturate(2.3) invert(0.12); }
+      16%  { transform: translate(38px, 24px) rotate(6deg) scale(1.14); filter: contrast(1.7) saturate(1.9); }
+      24%  { transform: translate(-42px, 30px) rotate(-6.5deg) scale(1.20); filter: contrast(2.3) saturate(2.5); }
+      32%  { transform: translate(34px, -34px) rotate(5deg) scale(1.15); filter: contrast(1.8) saturate(2.0); }
+      40%  { transform: translate(-28px, 28px) rotate(-4.5deg) scale(1.19); filter: contrast(2.2) saturate(2.4) invert(0.14); }
+      50%  { transform: translate(40px, -22px) rotate(6.5deg) scale(1.17); filter: contrast(1.9) saturate(2.1); }
+      60%  { transform: translate(-34px, -32px) rotate(-5.5deg) scale(1.15); filter: contrast(2.3) saturate(2.5); }
+      70%  { transform: translate(28px, 34px) rotate(5deg) scale(1.18); filter: contrast(1.8) saturate(1.9); }
+      80%  { transform: translate(-26px, -24px) rotate(-4deg) scale(1.14); filter: contrast(2.0) saturate(2.2); }
+      90%  { transform: translate(24px, 18px) rotate(3.5deg) scale(1.16); filter: contrast(1.7) saturate(1.8); }
+      100% { transform: translate(0px, 0px) rotate(0deg) scale(1.08); filter: contrast(1.6) saturate(1.8); }
+    }
+    .jumpscare-shake {
+      animation: jumpscareShake 0.065s infinite;
+    }
+    @keyframes bloodPulse {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.96; }
+    }
+    .jumpscare-blood-flash {
+      animation: bloodPulse 0.11s infinite;
+    }
+    @keyframes strobeFlash {
+      0%, 100% { opacity: 0; }
+      12% { opacity: 0.85; }
+      24% { opacity: 0.05; }
+      38% { opacity: 0.75; }
+      52% { opacity: 0; }
+      76% { opacity: 0.55; }
+    }
+    .jumpscare-strobe {
+      animation: strobeFlash 0.14s infinite;
+    }
+    @keyframes breathFogPuff {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 18px) scale(0.55);
+        filter: blur(18px);
+      }
+      22% {
+        opacity: 0.62;
+        transform: translate(-48%, -12px) scale(1.0);
+        filter: blur(24px);
+      }
+      65% {
+        opacity: 0.34;
+        transform: translate(-44%, -68px) scale(1.55);
+        filter: blur(34px);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-40%, -125px) scale(2.05);
+        filter: blur(44px);
+      }
+    }
+    .breath-puff-active {
+      animation: breathFogPuff 3.4s ease-out infinite;
+    }

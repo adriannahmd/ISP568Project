@@ -1,0 +1,14 @@
+/* Menu and info pages: loaded after styles.css so these pages can scroll */
+body, html { height: auto; min-height: 100%; overflow: auto; }
+body { color: #e2e8f0; background: radial-gradient(circle at 50% 0%, #1c1917 0%, #040507 65%) fixed, #040507; }
+canvas { height: auto; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; padding: 1rem; }
+.heading { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; margin-bottom: 0.5rem; }
+.tab { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 700; background: #1e293b; color: #cbd5e1; cursor: pointer; }
+.tab:hover { background: #334155; }
+.tab.active { background: #f59e0b; color: #020617; }
+.tile { display: block; border: 1px solid rgba(245,158,11,0.45); border-radius: 0.75rem; padding: 0.9rem 1rem; background: #0f172a; transition: background 0.2s, border-color 0.2s; }
+.tile:hover, .tile:focus-visible { background: #1e293b; border-color: #fbbf24; }
+.tile b { display: block; color: #fcd34d; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.tile span { font-size: 0.75rem; color: #94a3b8; }
